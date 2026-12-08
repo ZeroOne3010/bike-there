@@ -39,7 +39,7 @@ bash scripts/setup-signing.sh
 
 The script creates the signing key once, stores it and its password under `~/.bike-there-signing`, and writes the repository's Actions secrets using GitHub CLI. Keep a private backup of both files. To restore the same key, pass its backup directory to the script. The app ID and signing certificate must stay the same for Android to update an installed release.
 
-Update `version.txt` to a higher version and push the change to `main`. After tests pass, the Android workflow signs the APK, creates the matching tag and publishes the download to GitHub Releases. Pushes with an already published version still build a preview and skip publishing. A manually pushed version tag can also trigger a release. If signing was missing when the workflow ran, set it up and rerun the failed job in GitHub Actions.
+Increase the whole number in `version.txt` (for example, from `6` to `7`) and push the change to `main`. After tests pass, the Android workflow signs the APK, creates the matching tag (such as `v7`) and publishes the download to GitHub Releases. Pushes with an already published version still build a preview and skip publishing. A manually pushed version tag can also trigger a release. If signing was missing when the workflow ran, set it up and rerun the failed job in GitHub Actions.
 
 ### Set up signing on Android
 

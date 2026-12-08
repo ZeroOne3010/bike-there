@@ -5,12 +5,12 @@ plugins {
 def appVersion = providers.environmentVariable('BIKE_THERE_VERSION_NAME')
         .orElse(providers.fileContents(rootProject.layout.projectDirectory.file('version.txt')).asText.map { it.trim() })
         .get()
-if (!(appVersion ==~ /(?:0|[1-9][0-9]{0,3})\.(?:0|[1-9][0-9]{0,2})\.(?:0|[1-9][0-9]{0,2})/)) {
-    throw new GradleException("Invalid Android version: ${appVersion}")
+if (!(appVersion ==~ /[1-9][0-9]{0,9}/)) {
+    throw new GradleException("Expected a positive whole-number Android version, got: ${appVersion}")
 }
-def (major, minor, patch) = appVersion.tokenize('.').collect { it.toLong() }
-def appVersionCode = major * 1_000_000 + minor * 1_000 + patch
-if (appVersionCode < 1 || appVersionCode > 2_100_000_000) {
+// Continue above the version codes used by the earlier dotted releases (through 6002).
+def appVersionCode = 6_000 + appVersion.toLong()
+if (appVersionCode > 2_100_000_000) {
     throw new GradleException("Android version code is out of range: ${appVersionCode}")
 }
 

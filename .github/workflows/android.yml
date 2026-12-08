@@ -26,8 +26,8 @@ jobs:
           else
             tag="v$(cat version.txt)"
           fi
-          if [[ ! "$tag" =~ ^v(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})$ ]]; then
-            echo 'Expected a version such as 0.6.1.' >&2
+          if [[ ! "$tag" =~ ^v[1-9][0-9]{0,9}$ ]]; then
+            echo 'Expected a whole-number release tag such as v6.' >&2
             exit 1
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
@@ -144,4 +144,4 @@ jobs:
           if [[ "$CREATE_TAG" == 'true' ]]; then
             git push origin "HEAD:refs/tags/$RELEASE_TAG"
           fi
-          gh release create "$RELEASE_TAG" "Bike-There-$RELEASE_TAG.apk" --verify-tag --generate-notes
+          gh release create "$RELEASE_TAG" "Bike-There-$RELEASE_TAG.apk" --verify-tag --generate-notes --latest
