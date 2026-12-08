@@ -126,6 +126,12 @@ final class RideStore extends SQLiteOpenHelper {
         getWritableDatabase().execSQL("UPDATE rides SET draft = 0, title = title || ' (interrupted)' WHERE draft = 1");
     }
 
+    boolean renameRide(String id, String title) {
+        ContentValues values = new ContentValues();
+        values.put("title", title);
+        return getWritableDatabase().update("rides", values, "id = ? AND draft = 0", new String[] {id}) == 1;
+    }
+
     List<Summary> history() {
         List<Summary> result = new ArrayList<>();
         try (Cursor cursor = getReadableDatabase().rawQuery(

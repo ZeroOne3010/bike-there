@@ -21,9 +21,12 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.provider.Settings;
+import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
@@ -671,7 +674,14 @@ public final class MainActivity extends ComponentActivity {
             return;
         }
         List<Ride.Point> route = store.route(ride.id());
-        add(ui.text(ride.title(), 25, true, colours.ink()), 7);
+        LinearLayout titleRow = ui.row();
+        TextView title = ui.text(ride.title(), 25, true, colours.ink());
+        titleRow.addView(title, RideUi.weight());
+        Button rename = ui.secondary(getString(R.string.rename_ride), () -> renameRide(ride.id(), title));
+        LinearLayout.LayoutParams renameSize = new LinearLayout.LayoutParams(-2, -2);
+        renameSize.leftMargin = ui.dp(8);
+        titleRow.addView(rename, renameSize);
+        add(titleRow, 7);
         add(ui.text(date(ride), 14, false, colours.muted()), 12);
         LinearLayout summary = ui.column();
         summary.setPadding(ui.dp(11), ui.dp(8), ui.dp(11), ui.dp(9));
@@ -701,6 +711,41 @@ public final class MainActivity extends ComponentActivity {
         }
         showPlayback(ride, route);
         add(ui.primary("Export GPX", () -> export(ride)), 12);
+    }
+
+    private void renameRide(String id, TextView title) {
+        EditText name = new EditText(this);
+        name.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        name.setSingleLine(true);
+        name.setHint(R.string.ride_name);
+        name.setText(title.getText());
+        name.setSelectAllOnFocus(true);
+        LinearLayout field = ui.column();
+        field.setPadding(ui.dp(24), 0, ui.dp(24), 0);
+        field.addView(name, new LinearLayout.LayoutParams(-1, -2));
+        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(R.string.rename_ride)
+                .setView(field)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.save_ride_name, null)
+                .create();
+        dialog.setOnShowListener(ignored -> {
+            name.requestFocus();
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
+                String updated = name.getText().toString().trim();
+                if (updated.isEmpty()) {
+                    name.setError(getString(R.string.ride_name_required));
+                    return;
+                }
+                if (store.renameRide(id, updated)) {
+                    title.setText(updated);
+                    dialog.dismiss();
+                } else {
+                    name.setError(getString(R.string.ride_rename_failed));
+                }
+            });
+        });
+        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        dialog.show();
     }
 
     private String weatherText(RideStore.Summary ride) {

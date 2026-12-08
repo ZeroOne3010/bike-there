@@ -7,6 +7,11 @@
     <string name="map_approximate">Approximate location. Tap the map to set the centre.</string>
     <string name="map_locating">Finding your location…</string>
     <string name="ride_duration">%1$s moving · %2$s elapsed</string>
+    <string name="rename_ride">Rename ride</string>
+    <string name="ride_name">Ride name</string>
+    <string name="save_ride_name">Save</string>
+    <string name="ride_name_required">Enter a ride name</string>
+    <string name="ride_rename_failed">Couldn’t save the ride name</string>
     <string name="profile_speed">%1$.1f %2$s</string>
     <string name="profile_missing">—</string>
     <string name="ride_playback_time">%1$s / %2$s</string>
